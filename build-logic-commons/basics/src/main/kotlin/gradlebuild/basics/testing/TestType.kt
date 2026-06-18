@@ -26,14 +26,14 @@ enum class TestType(val prefix: String, val executers: List<String>) {
 
 
 fun Test.includeSpockAnnotation(fqcn: String) {
-    systemProperties.compute("include.spock.annotation") { _, oldValue ->
-        if (oldValue == null) fqcn else "$oldValue,$fqcn"
-    }
+    // systemProperties is now a MapProperty; Map.compute() is unavailable, so resolve the
+    // current value and put the merged entry back (the old compute() was equally eager).
+    val oldValue = systemProperties.get()["include.spock.annotation"]
+    systemProperties.put("include.spock.annotation", if (oldValue == null) fqcn else "$oldValue,$fqcn")
 }
 
 
 fun Test.excludeSpockAnnotation(fqcn: String) {
-    systemProperties.compute("exclude.spock.annotation") { _, oldValue ->
-        if (oldValue == null) fqcn else "$oldValue,$fqcn"
-    }
+    val oldValue = systemProperties.get()["exclude.spock.annotation"]
+    systemProperties.put("exclude.spock.annotation", if (oldValue == null) fqcn else "$oldValue,$fqcn")
 }

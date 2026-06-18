@@ -22,6 +22,7 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.internal.os.OperatingSystem
+import org.gradle.kotlin.dsl.assign
 import javax.inject.Inject
 
 
@@ -45,10 +46,14 @@ abstract class BuildEnvironmentService : BuildService<BuildEnvironmentService.Pa
         val projectDir = parameters.rootProjectDir.asFile.get()
         val execOutput = providers.exec {
             workingDir = projectDir
-            isIgnoreExitValue = true
-            commandLine = listOf("git", *args)
+            // ignoreExitValue is now Property<Boolean> (the isIgnoreExitValue() reader was removed);
+            // assignment uses the org.gradle.kotlin.dsl assign overload.
+            ignoreExitValue = true
+            // commandLine is now a read-only Provider<List<String>>; configure it via the builder
+            // method and resolve the current value with get() when prepending the Windows wrapper.
+            commandLine(listOf("git", *args))
             if (OperatingSystem.current().isWindows) {
-                commandLine = listOf("cmd.exe", "/d", "/c") + commandLine
+                commandLine(listOf("cmd.exe", "/d", "/c") + commandLine.get())
             }
         }
         return execOutput.result.zip(execOutput.standardOutput.asText) { result, outputText ->

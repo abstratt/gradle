@@ -18,6 +18,9 @@ package gradlebuild
 
 import org.gradle.api.tasks.testing.Test
 import org.gradle.internal.os.OperatingSystem
+// environment is now a MapProperty; these bring the assign overload and the mapProp[k] = v
+// index-set operator into scope so the existing = and [] forms keep compiling.
+import org.gradle.kotlin.dsl.*
 
 
 val propagatedEnvironmentVariables = listOf(
@@ -112,7 +115,8 @@ val credentialsKeywords = listOf(
 
 fun Test.filterEnvironmentVariables(inheritedEnvVars: List<String>) {
     environment = makePropagatedEnvironment()
-    environment.forEach { (key, _) ->
+    // environment is now a MapProperty; resolve it to iterate over the just-set entries.
+    environment.get().forEach { (key, _) ->
         require(credentialsKeywords.none { key.contains(it, true) }) { "Found sensitive data in filtered environment variables: $key" }
     }
 

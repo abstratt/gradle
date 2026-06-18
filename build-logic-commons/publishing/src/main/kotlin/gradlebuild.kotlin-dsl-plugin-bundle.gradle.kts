@@ -124,7 +124,8 @@ gradlePlugin {
         }
 
         writeFuturePluginVersions {
-            property(plugin.id, version)
+            // plugin.id is now a Property<String>; resolve it for the Properties.property(String, String) call.
+            property(plugin.id.get(), version)
         }
 
         compatibility {

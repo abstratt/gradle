@@ -219,30 +219,32 @@ tasks.named<Test>("docsTest") {
     // For unknown reason, this is set to 'sourceSet.getRuntimeClasspath()' in the 'org.gradle.samples' plugin
     testClassesDirs = sourceSets.docsTest.get().output.classesDirs
     // 'integTest.samplesdir' is set to an absolute path by the 'org.gradle.samples' plugin
-    systemProperties.clear()
+    // systemProperties is now a MapProperty; empty() clears it (there is no clear()).
+    systemProperties.empty()
 
     filter {
-        if (!javaVersion.isJava11Compatible) {
+        // javaVersion is now a Provider<JavaVersion>; resolve it before querying compatibility.
+        if (!javaVersion.get().isJava11Compatible) {
             // This test sets source and target compatibility to 11
             excludeTestsMatching("org.gradle.docs.samples.*.snippet-reference-dsl-apis-accessors_*")
         }
 
-        if (javaVersion.isCompatibleWith(JavaVersion.VERSION_12)) {
+        if (javaVersion.get().isCompatibleWith(JavaVersion.VERSION_12)) {
             excludeTestsMatching("org.gradle.docs.samples.*.snippet-reference-other-topics-gradle-version_*_testKitFunctionalTestSpockGradleDistribution")
         }
 
-        if (!javaVersion.isCompatibleWith(JavaVersion.VERSION_17)) {
+        if (!javaVersion.get().isCompatibleWith(JavaVersion.VERSION_17)) {
             // AGP AND KMP are tested on Java 17 only
             excludeTestsMatching("org.gradle.docs.samples.*.snippet-reference-dependency-management-declaring-dependencies-declaring-configurations-*")
         }
 
-        if (javaVersion.isCompatibleWith(JavaVersion.VERSION_25)) {
+        if (javaVersion.get().isCompatibleWith(JavaVersion.VERSION_25)) {
             // Kotlin does not yet support 25 JDK target
             excludeTestsMatching("org.gradle.docs.samples.*.snippet-best-practices-kotlin-std-lib*")
             excludeTestsMatching("org.gradle.docs.samples.*.snippet-best-practices-use-convention-plugins-do_kotlin*")
         }
 
-        if (javaVersion.isCompatibleWith(JavaVersion.VERSION_26)) {
+        if (javaVersion.get().isCompatibleWith(JavaVersion.VERSION_26)) {
             // PMD doesn't support Java 26
             excludeTestsMatching("org.gradle.docs.samples.*.snippet-reference-core-plugins-code-quality*")
             // There is a bug in either AGP or the JDK which causes JdkImageTransform to fail with Java 26
@@ -280,7 +282,8 @@ tasks.named<Test>("docsTest") {
         // the user must clear.
         val testTask = this
         doFirst {
-            val cliPatterns = (testTask.filter as DefaultTestFilter).commandLineIncludePatterns
+            // commandLineIncludePatterns is now a SetProperty; resolve it to a Set for the checks below.
+            val cliPatterns = (testTask.filter as DefaultTestFilter).commandLineIncludePatterns.get()
             if (cliPatterns.isNotEmpty() && cliPatterns.all { p -> configCacheExcludedTestGroups.any { p.contains(it) } }) {
                 throw GradleException(
                     "All --tests filters target tests that are excluded from docsTest when " +

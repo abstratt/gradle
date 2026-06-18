@@ -104,11 +104,16 @@ fun createQuickFeedbackTasks(sourceSet: SourceSet, releasedVersions: ReleasedVer
         val testTask = createTestTask(taskName, executer, sourceSet, testType) {
             this.setSystemPropertiesOfTestJVM("latest")
             this.systemProperties["org.gradle.integtest.crossVersion"] = "true"
-            this.systemProperties["org.gradle.integtest.crossVersion.lowestTestedVersion"] = releasedVersions?.lowestTestedVersion?.version
+            // systemProperties is now a MapProperty, which cannot hold a null value; only set the
+            // lowest-tested-version property when it is actually known.
+            releasedVersions?.lowestTestedVersion?.version?.let {
+                this.systemProperties["org.gradle.integtest.crossVersion.lowestTestedVersion"] = it
+            }
 
             // We should always be using JUnitPlatform at this point, so don't call useJUnitPlatform(), else this will
             // discard existing options configuration and add a deprecation warning.  Just set the existing options.
-            (this.testFramework.options as JUnitPlatformOptions).includeEngines("cross-version-test-engine")
+            // testFramework is now a Property<TestFramework>; resolve it before reading its options.
+            (this.testFramework.get().options as JUnitPlatformOptions).includeEngines("cross-version-test-engine")
             addClasspathSystemPropertyArgumentProvider()
         }
         if (executer == defaultExecuter) {

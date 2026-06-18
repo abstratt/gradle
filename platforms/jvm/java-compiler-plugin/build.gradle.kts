@@ -24,7 +24,7 @@ jvmCompile {
 }
 
 tasks.withType<Test>().configureEach {
-    if (!javaVersion.isJava9Compatible) {
+    if (!javaVersion.get().isJava9Compatible) {
         classpath += javaLauncher.get().metadata.installationPath.files("lib/tools.jar")
     }
 }
