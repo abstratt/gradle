@@ -36,17 +36,18 @@ abstract class IntegrationTest : DistributionTest() {
     @InputDirectory
     @PathSensitive(PathSensitivity.RELATIVE)
     val samplesDir = gradleInstallationForTest.gradleSnippetsDir
-
-    override fun setClasspath(classpath: FileCollection) {
-        /*
-         * The 'kotlin-daemon-client.jar' repackages 'native-platform' with all its binaries.
-         * Here we make sure it is placed at the end of the test classpath so that we do not accidentally
-         * pick parts of 'native-platform' from the 'kotlin-daemon-client.jar' when instantiating
-         * a Gradle runner.
-         */
-        val reorderedClasspath = classpath.filter { file ->
-            !file.name.startsWith("kotlin-daemon-client")
-        }.plus(classpath.filter { it.name.startsWith("kotlin-daemon-client") })
-        super.setClasspath(reorderedClasspath)
-    }
 }
+
+
+/**
+ * Reorders [classpath] so 'kotlin-daemon-client.jar' (which repackages 'native-platform' with all its
+ * binaries) is placed last on the test classpath, so we do not accidentally pick parts of
+ * 'native-platform' from it when instantiating a Gradle runner.
+ *
+ * Previously implemented by overriding `Test.setClasspath`, which was removed in Gradle 10 (the
+ * classpath is now a `ConfigurableFileCollection`). The reorder is applied where the classpath is
+ * assigned instead (see `createTestTask`).
+ */
+internal fun reorderKotlinDaemonClientLast(classpath: FileCollection): FileCollection =
+    classpath.filter { file -> !file.name.startsWith("kotlin-daemon-client") }
+        .plus(classpath.filter { it.name.startsWith("kotlin-daemon-client") })

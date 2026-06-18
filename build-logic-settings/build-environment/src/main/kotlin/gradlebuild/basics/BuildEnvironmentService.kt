@@ -22,6 +22,7 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.internal.os.OperatingSystem
+import org.gradle.kotlin.dsl.assign
 import javax.inject.Inject
 
 
@@ -45,10 +46,11 @@ abstract class BuildEnvironmentService : BuildService<BuildEnvironmentService.Pa
         val projectDir = parameters.rootProjectDir.asFile.get()
         val execOutput = providers.exec {
             workingDir = projectDir
-            isIgnoreExitValue = true
-            commandLine = listOf("git", *args)
+            ignoreExitValue = true
+            // commandLine is now a read-only Provider<List<String>>; use the builder method form
+            commandLine("git", *args)
             if (OperatingSystem.current().isWindows) {
-                commandLine = listOf("cmd.exe", "/d", "/c") + commandLine
+                commandLine(listOf("cmd.exe", "/d", "/c") + commandLine.get())
             }
         }
         return execOutput.result.zip(execOutput.standardOutput.asText) { result, outputText ->

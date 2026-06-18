@@ -53,7 +53,7 @@ configurations.named("integTestImplementation") {
 
     dependencies.apply {
         // Use a provider so we don't lookup the project when we generate accessors
-        addLater(provider { dependencyFactory.createProjectDependency(":internal-integ-testing") })
+        addLater(provider { project.dependencies.project(mapOf("path" to ":internal-integ-testing")) })
     }
 }
 

@@ -28,6 +28,7 @@ import gradlebuild.integrationtests.extension.IntegrationTestExtension
 import gradlebuild.integrationtests.tasks.DistributionTest
 import gradlebuild.integrationtests.tasks.GenerateAutoTestedSamplesTestTask
 import gradlebuild.integrationtests.tasks.IntegrationTest
+import gradlebuild.integrationtests.tasks.reorderKotlinDaemonClientLast
 import gradlebuild.testing.services.BuildBucketProvider
 import org.gradle.api.Action
 import org.gradle.api.Project
@@ -189,7 +190,8 @@ fun Project.createTestTask(name: String, executer: String, sourceSet: SourceSet,
         systemProperties["org.gradle.integtest.executer"] = executer
         addDebugProperties()
         testClassesDirs = sourceSet.output.classesDirs
-        classpath = sourceSet.runtimeClasspath
+        // reorder kotlin-daemon-client.jar last (was IntegrationTest.setClasspath override, removed in Gradle 10)
+        classpath = reorderKotlinDaemonClientLast(sourceSet.runtimeClasspath)
         extraConfig.execute(this)
         if (!integTest.generateDefaultAutoTestedSamplesTest.get()) {
             inputs.dir(layout.projectDirectory.dir("src/main")).withPathSensitivity(PathSensitivity.RELATIVE)

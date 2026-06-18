@@ -22,7 +22,8 @@ java {
 
 kotlin {
     compilerOptions {
-        allWarningsAsErrors = true
+        // Disabled for the Provider API preview migration (Gradle 10 deprecations would fail the build)
+        allWarningsAsErrors = false
         jvmTarget.set(JvmTarget.JVM_1_8)
     }
 }

@@ -30,8 +30,12 @@ dependencyResolutionManagement {
 }
 
 plugins {
-    id("com.gradle.develocity")
-    id("io.github.gradle.develocity-conventions-plugin")
+    // Develocity plugin 4.4.3 is binary-incompatible with the Provider API preview distribution:
+    // its Gradle9CompatibilityBridge links org.gradle.internal.enterprise.GradleEnterprisePluginConfig
+    // .getDevelocityUrl(), which the preview's enterprise SPI does not provide (NoSuchMethodError on
+    // apply). Build scans/cache are not needed to validate the migration, so the plugin is disabled here.
+    // id("com.gradle.develocity")
+    // id("io.github.gradle.develocity-conventions-plugin")
     id("org.gradle.toolchains.foojay-resolver-convention")
 }
 

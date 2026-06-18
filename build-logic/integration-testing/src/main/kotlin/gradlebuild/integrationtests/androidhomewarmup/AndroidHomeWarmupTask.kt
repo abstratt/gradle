@@ -26,6 +26,7 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.provider.Provider
 import org.gradle.internal.os.OperatingSystem
+import org.gradle.kotlin.dsl.assign
 import org.gradle.process.ExecOperations
 import org.gradle.process.ExecResult
 import java.io.File
@@ -155,7 +156,7 @@ abstract class AndroidHomeWarmupTask : DefaultTask() {
             workingDir = projectDir
             executable = gradleExecutable
             args = listOf("build", "--no-daemon", "--quiet", "-x", "lint", "-x", "lintDebug", "-x", "lintRelease")
-            isIgnoreExitValue = false
+            ignoreExitValue = false
         }
 
         if (result.exitValue != 0) {

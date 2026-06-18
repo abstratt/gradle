@@ -26,14 +26,16 @@ enum class TestType(val prefix: String, val executers: List<String>) {
 
 
 fun Test.includeSpockAnnotation(fqcn: String) {
-    systemProperties.compute("include.spock.annotation") { _, oldValue ->
-        if (oldValue == null) fqcn else "$oldValue,$fqcn"
-    }
+    // systemProperties is now a MapProperty (no java.util.Map.compute); read-modify-put preserves
+    // the original eager append semantics without a self-referential (circular) lazy provider.
+    val key = "include.spock.annotation"
+    val oldValue = systemProperties.get()[key]
+    systemProperties.put(key, if (oldValue == null) fqcn else "$oldValue,$fqcn")
 }
 
 
 fun Test.excludeSpockAnnotation(fqcn: String) {
-    systemProperties.compute("exclude.spock.annotation") { _, oldValue ->
-        if (oldValue == null) fqcn else "$oldValue,$fqcn"
-    }
+    val key = "exclude.spock.annotation"
+    val oldValue = systemProperties.get()[key]
+    systemProperties.put(key, if (oldValue == null) fqcn else "$oldValue,$fqcn")
 }
